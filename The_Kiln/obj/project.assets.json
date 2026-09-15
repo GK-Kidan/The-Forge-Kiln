@@ -1,11 +1,30 @@
 {
   "version": 4,
   "targets": {
-    "net10.0": {}
+    "net10.0": {
+      "GcodeViz.Core/1.0.0": {
+        "type": "project",
+        "framework": ".NETCoreApp,Version=v10.0",
+        "compile": {
+          "bin/placeholder/GcodeViz.Core.dll": {}
+        },
+        "runtime": {
+          "bin/placeholder/GcodeViz.Core.dll": {}
+        }
+      }
+    }
   },
-  "libraries": {},
+  "libraries": {
+    "GcodeViz.Core/1.0.0": {
+      "type": "project",
+      "path": "../GcodeViz.Core/GcodeViz.Core.csproj",
+      "msbuildProject": "../GcodeViz.Core/GcodeViz.Core.csproj"
+    }
+  },
   "projectFileDependencyGroups": {
-    "net10.0": []
+    "net10.0": [
+      "GcodeViz.Core >= 1.0.0"
+    ]
   },
   "packageFolders": {
     "C:\\Users\\Titan\\.nuget\\packages\\": {}
@@ -32,13 +51,12 @@
         "net10.0": {
           "framework": "net10.0",
           "targetAlias": "net10.0",
-          "projectReferences": {}
+          "projectReferences": {
+            "C:\\Users\\Titan\\Documents\\GitHub\\The-Forge-Kiln\\GcodeViz.Core\\GcodeViz.Core.csproj": {
+              "projectPath": "C:\\Users\\Titan\\Documents\\GitHub\\The-Forge-Kiln\\GcodeViz.Core\\GcodeViz.Core.csproj"
+            }
+          }
         }
-      },
-      "warningProperties": {
-        "warnAsError": [
-          "NU1605"
-        ]
       },
       "restoreAuditProperties": {
         "enableAudit": "true",

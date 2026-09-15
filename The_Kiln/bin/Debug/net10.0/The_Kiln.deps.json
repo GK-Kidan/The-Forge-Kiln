@@ -7,14 +7,30 @@
   "targets": {
     ".NETCoreApp,Version=v10.0": {
       "The_Kiln/1.0.0": {
+        "dependencies": {
+          "GcodeViz.Core": "1.0.0"
+        },
         "runtime": {
           "The_Kiln.dll": {}
+        }
+      },
+      "GcodeViz.Core/1.0.0": {
+        "runtime": {
+          "GcodeViz.Core.dll": {
+            "assemblyVersion": "1.0.0.0",
+            "fileVersion": "1.0.0.0"
+          }
         }
       }
     }
   },
   "libraries": {
     "The_Kiln/1.0.0": {
+      "type": "project",
+      "serviceable": false,
+      "sha512": ""
+    },
+    "GcodeViz.Core/1.0.0": {
       "type": "project",
       "serviceable": false,
       "sha512": ""

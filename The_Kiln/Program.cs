@@ -1,4 +1,5 @@
-// 2. check file exists, bail if not
+using GcodeViz.Core;
+    
 string? path = CheckPath(args);
 
 if (path is null) return 1;
@@ -10,57 +11,41 @@ if (!info.Exists)
     return 1;
 }
 
-// 3. start stopwatch, loop the file counting things
-int totalLines = 0;
-int blankLines = 0;
-int commentLines = 0;
-int inlineComments = 0;
-
 var sw = System.Diagnostics.Stopwatch.StartNew();
 
-foreach (string line in File.ReadLines(path))
-{
-    totalLines++;
-    if (string.IsNullOrWhiteSpace(line))
-    {
-        blankLines++;
-        continue;
-    }
+var commands = File.ReadLines(path)
+    .Select(line => GcodeLexer.Tokenise(line).FirstOrDefault())
+    .Where(w => w.Letter != '\0')
+    .Select(w => $"{w.Letter}{w.Value}");
 
-    string trimmed = line.TrimStart();
-    if (trimmed.StartsWith(';'))
-    {
-        commentLines++;
-        continue;
-    }
+var counts = commands
+    .GroupBy(c => c)
+    .ToDictionary(g => g.Key, g => g.Count());
 
-    if (line.Contains(';'))
-    {
-        inlineComments++;
-    }
-}
-
-// 4. stop stopwatch
 sw.Stop();
 
-double sizeMiB = info.Length / 1024.0 / 1024.0;
+var moves = GcodeParser.Parse(File.ReadLines(path)).ToList();
 
-double seconds = sw.Elapsed.TotalSeconds;
-double mibPerSec = seconds > 0 ? sizeMiB / seconds : 0;
+/*
+double netExtrusion = moves.Sum(m => m.Extrusion);
+double radius = 1.75 / 2.0;
+double volumeMm3 = netExtrusion * Math.PI * radius * radius;
+double massGrams = (volumeMm3 / 1000.0) * 1.24;
 
-// 5. print report
-Console.WriteLine($"file:       {info.Name}");
-Console.WriteLine($"size:       {info.Length:N0} bytes ({sizeMiB:F2} MiB)");
-Console.WriteLine($"lines:      {totalLines:N0}");
-Console.WriteLine($"blank:      {blankLines:N0}");
-Console.WriteLine($"comments:   {commentLines:N0}");
-Console.WriteLine($"inline:     {inlineComments:N0}");
-Console.WriteLine($"elapsed:    {sw.Elapsed.TotalMilliseconds:F1} ms");
-Console.WriteLine($"throughput: {mibPerSec:F1} MiB/s");
+Console.WriteLine($"filament: {netExtrusion / 1000:F2} m");
+Console.WriteLine($"volume:   {volumeMm3 / 1000:F2} cm3");
+Console.WriteLine($"mass:     {massGrams:F2} g");
+*/
 
-return 0;
+double naiveSeconds = moves
+    .Where(m => m.Length > 0 && m.FeedRate > 0)
+    .Sum(m => m.Length / (m.FeedRate / 60.0));
 
-// 1. check args, bail if bad
+var span = TimeSpan.FromSeconds(naiveSeconds);
+Console.WriteLine($"naive time: {span:hh\\:mm\\:ss}  ({naiveSeconds:N0} s)");
+
+return 0; 
+
 static string? CheckPath(string[] args)
 {
     if (args.Length == 0)
@@ -71,3 +56,8 @@ static string? CheckPath(string[] args)
 
     return args[0];
 }
+
+/* 
+cd The_Kiln                                                                                 
+dotnet run -- "C:\Users\Titan\Documents\GitHub\The-Forge-Kiln\GCode_Files\Benchy_Gcode.gcode"
+ */
