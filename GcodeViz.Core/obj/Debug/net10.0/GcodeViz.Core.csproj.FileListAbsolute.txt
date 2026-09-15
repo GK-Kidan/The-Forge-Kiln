@@ -1,0 +1,12 @@
+C:\Users\Titan\Documents\GitHub\The-Forge-Kiln\GcodeViz.COre\bin\Debug\net10.0\GcodeViz.Core.deps.json
+C:\Users\Titan\Documents\GitHub\The-Forge-Kiln\GcodeViz.COre\bin\Debug\net10.0\GcodeViz.Core.dll
+C:\Users\Titan\Documents\GitHub\The-Forge-Kiln\GcodeViz.COre\bin\Debug\net10.0\GcodeViz.Core.pdb
+C:\Users\Titan\Documents\GitHub\The-Forge-Kiln\GcodeViz.COre\obj\Debug\net10.0\GcodeViz.Core.GeneratedMSBuildEditorConfig.editorconfig
+C:\Users\Titan\Documents\GitHub\The-Forge-Kiln\GcodeViz.COre\obj\Debug\net10.0\GcodeViz.Core.AssemblyInfoInputs.cache
+C:\Users\Titan\Documents\GitHub\The-Forge-Kiln\GcodeViz.COre\obj\Debug\net10.0\GcodeViz.Core.AssemblyInfo.cs
+C:\Users\Titan\Documents\GitHub\The-Forge-Kiln\GcodeViz.COre\obj\Debug\net10.0\GcodeViz.Core.csproj.CoreCompileInputs.cache
+C:\Users\Titan\Documents\GitHub\The-Forge-Kiln\GcodeViz.COre\obj\Debug\net10.0\GcodeViz.Core.sourcelink.json
+C:\Users\Titan\Documents\GitHub\The-Forge-Kiln\GcodeViz.COre\obj\Debug\net10.0\GcodeViz.Core.dll
+C:\Users\Titan\Documents\GitHub\The-Forge-Kiln\GcodeViz.COre\obj\Debug\net10.0\refint\GcodeViz.Core.dll
+C:\Users\Titan\Documents\GitHub\The-Forge-Kiln\GcodeViz.COre\obj\Debug\net10.0\GcodeViz.Core.pdb
+C:\Users\Titan\Documents\GitHub\The-Forge-Kiln\GcodeViz.COre\obj\Debug\net10.0\ref\GcodeViz.Core.dll
