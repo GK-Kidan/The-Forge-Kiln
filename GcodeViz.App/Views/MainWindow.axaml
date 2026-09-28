@@ -42,7 +42,14 @@
 
         </Grid>
 
-        <views:LayerView Height="400" />
+        <views:LayerView Height="400"
+                 Model="{Binding Toolpath}"
+                 LayerIndex="{Binding CurrentLayer}" />
+        
+        <Slider Minimum="0"
+                Maximum="{Binding LayerCount}"
+                Value="{Binding CurrentLayer}" />
+
     </StackPanel>
 
 </Window>

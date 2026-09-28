@@ -20,21 +20,26 @@ public partial class MainViewModel : ViewModelBase
     [NotifyPropertyChangedFor(nameof(EstimatedTimeText))]
     public partial double EstimatedSeconds { get; set; }
     [ObservableProperty] public partial int MoveCount { get; set; } = 0;
+    [ObservableProperty] public partial ToolpathModel? Toolpath { get; set; } = null;
+    [ObservableProperty] public partial double CurrentLayer { get; set; } = 0;
 
     public async Task LoadFileAsync(string path)
     {
         FileName = Path.GetFileName(path);
 
-        var analysis = await Task.Run(() =>
+        var result = await Task.Run(() =>
         {
             var moves = GcodeParser.Parse(File.ReadLines(path)).ToList();
-            return GcodeAnalyser.Analyse(moves, new PrinterProfile());
+            var analysis = GcodeAnalyser.Analyse(moves, new PrinterProfile());
+            var toolpath = ToolpathModel.Build(moves);
+            return (analysis, toolpath);
         });
 
-    MoveCount = analysis.MoveCount;
-    LayerCount = analysis.LayerCount;
-    FilamentMetres = analysis.FilamentMetres;
-    FilamentGrams = analysis.FilamentGrams;
-    EstimatedSeconds = analysis.EstimatedSeconds;
+    Toolpath = result.toolpath;
+    MoveCount = result.analysis.MoveCount;
+    LayerCount = result.analysis.LayerCount;
+    FilamentMetres = result.analysis.FilamentMetres;
+    FilamentGrams = result.analysis.FilamentGrams;
+    EstimatedSeconds = result.analysis.EstimatedSeconds;
     }
 }

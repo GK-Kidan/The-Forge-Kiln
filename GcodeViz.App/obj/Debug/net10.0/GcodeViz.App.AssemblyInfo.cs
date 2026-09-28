@@ -13,7 +13,7 @@ using System.Reflection;
 [assembly: System.Reflection.AssemblyCompanyAttribute("GcodeViz.App")]
 [assembly: System.Reflection.AssemblyConfigurationAttribute("Debug")]
 [assembly: System.Reflection.AssemblyFileVersionAttribute("1.0.0.0")]
-[assembly: System.Reflection.AssemblyInformationalVersionAttribute("1.0.0+1c7c2d7783f812965bf6d524033a7d8e2ad0533e")]
+[assembly: System.Reflection.AssemblyInformationalVersionAttribute("1.0.0+39a9b1a682d6cd8a994064b0dcf4df5193d5fd8c")]
 [assembly: System.Reflection.AssemblyProductAttribute("GcodeViz.App")]
 [assembly: System.Reflection.AssemblyTitleAttribute("GcodeViz.App")]
 [assembly: System.Reflection.AssemblyVersionAttribute("1.0.0.0")]
