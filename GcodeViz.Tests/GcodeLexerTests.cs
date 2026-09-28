@@ -57,4 +57,104 @@ public class GcodeLexerTests
 
         Assert.Equal(1800, moves[1].FeedRate);
     }
+    [Fact]
+    public void LongMoveUsesTrapezoid()
+    {
+        double t = TimeEstimator.MoveTime(10, 50, 5000);
+        Assert.Equal(0.21, t, 4);
+    }
+
+    [Fact]
+    public void ShortMoveUsesTriangle()
+    {
+        double t = TimeEstimator.MoveTime(0.3, 50, 5000);
+        Assert.Equal(0.0155, t, 4);
+    }
+
+
+    [Fact]
+    public void ZeroLengthReturnsZero()
+    {
+        Assert.Equal(0, TimeEstimator.MoveTime(0, 50, 5000));
+    }
+
+    [Fact]
+    public void DirectionIsUnitVector()
+    {
+        var m = new Move(new Vec3(0, 0, 0), new Vec3(3, 4, 0), 0, 0, 0, 0);
+
+        Assert.Equal(0.6, m.Direction.X, 6);
+        Assert.Equal(0.8, m.Direction.Y, 6);
+    }
+
+    [Fact]
+    public void RightAngleIsLimitedByJerk()
+    {
+        double v = TimeEstimator.JunctionSpeed(new Vec3(1, 0, 0), new Vec3(0, 1, 0), 50, 50, 9);
+        Assert.Equal(9, v, 6);
+    }
+    [Fact]
+    public void EntryAndExitSpeedsShortenLongMove()
+    {
+        double t = TimeEstimator.MoveTime(10, 50, 5000, entrySpeed: 30, exitSpeed: 30);
+        Assert.Equal(0.2016, t, 4);
+    }
+
+    [Fact]
+    public void EntryAndExitSpeedsShortenShortMove()
+    {
+        double t = TimeEstimator.MoveTime(0.3, 50, 5000, entrySpeed: 20, exitSpeed: 20);
+        Assert.Equal(0.00944, t, 5);
+    }
+
+    [Fact]
+    public void StraightJunctionKeepsFullSpeed()
+    {
+        double v = TimeEstimator.JunctionSpeed(new Vec3(1, 0, 0), new Vec3(1, 0, 0), 50, 50, 9);
+        Assert.Equal(50, v, 6);
+    }
+
+    [Fact]
+    public void ReversalIsLimitedByJerk()
+    {
+        double v = TimeEstimator.JunctionSpeed(new Vec3(1, 0, 0), new Vec3(-1, 0, 0), 50, 50, 9);
+        Assert.Equal(4.5, v, 6);
+    }
+
+    [Fact]
+    public void JunctionCannotExceedSlowerMove()
+    {
+        double v = TimeEstimator.JunctionSpeed(new Vec3(1, 0, 0), new Vec3(1, 0, 0), 50, 30, 9);
+        Assert.Equal(30, v, 6);
+    }
+
+    [Fact]
+    public void DoubleSpaceDoesNotCrash()
+    {
+        var words = GcodeLexer.Tokenise("G1  X10").ToList();
+        Assert.Equal(2, words.Count);
+    }
+
+    [Fact]
+    public void ZOnlyMoveRespectsSpeedCap()
+    {
+        var m = new Move(new Vec3(0, 0, 0), new Vec3(0, 0, 2), 0, 21000, 0, 0);
+        double t = TimeEstimator.EstimateSeconds(m, new PrinterProfile());
+        Assert.Equal(0.1907, t, 4);
+    }
+
+    [Fact]
+public void StraightRunCarriesSpeedThroughJunctions()
+{
+    var moves = new[]
+    {
+        new Move(new Vec3(0,0,0), new Vec3(1,0,0), 0.1, 6000, 0, 0),
+        new Move(new Vec3(1,0,0), new Vec3(2,0,0), 0.1, 6000, 0, 0),
+        new Move(new Vec3(2,0,0), new Vec3(3,0,0), 0.1, 6000, 0, 0),
+    };
+
+    double[] speeds = TimeEstimator.PlanSpeeds(moves, new PrinterProfile());
+
+    Assert.Equal(new double[] { 0, 100, 100, 0 }, speeds.Select(s => Math.Round(s, 3)));
+}
 }

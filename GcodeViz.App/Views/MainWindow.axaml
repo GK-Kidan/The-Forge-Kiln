@@ -1,0 +1,48 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:vm="using:GcodeViz.App.ViewModels"
+        xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+        xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+        xmlns:views="using:GcodeViz.App.Views"
+        mc:Ignorable="d" d:DesignWidth="800" d:DesignHeight="450"
+        x:Class="GcodeViz.App.Views.MainWindow"
+        x:DataType="vm:MainViewModel"
+        Icon="/Assets/avalonia-logo.ico"
+        Title="GcodeViz.App">
+
+    <Design.DataContext>
+        <!-- This only sets the DataContext for the previewer in an IDE,
+             to set the actual DataContext for runtime, set the DataContext property in code (look at App.axaml.cs) -->
+        <vm:MainViewModel />
+    </Design.DataContext>
+
+    <StackPanel Margin="20">
+
+        <Button Content="Open G-Code File" Click="OnOpenClicked" />
+
+        <Grid ColumnDefinitions="Auto,*" RowDefinitions="Auto,Auto,Auto,Auto,Auto,Auto" Margin="20">
+
+            <TextBlock Grid.Row="0" Grid.Column="0" Text="File" Margin="0,0,20,4" />
+            <TextBlock Grid.Row="0" Grid.Column="1" Text="{Binding FileName}" Margin="0,0,0,4" />
+
+            <TextBlock Grid.Row="1" Grid.Column="0" Text="Layer Count" Margin="0,0,20,4" />
+            <TextBlock Grid.Row="1" Grid.Column="1" Text="{Binding LayerCount}" Margin="0,0,0,4" />
+            
+            <TextBlock Grid.Row="2" Grid.Column="0" Text="Filament Meters" Margin="0,0,20,4" />
+            <TextBlock Grid.Row="2" Grid.Column="1" Text="{Binding FilamentMetres, StringFormat='{}{0:F2} m'}" Margin="0,0,0,4" />
+            
+            <TextBlock Grid.Row="3" Grid.Column="0" Text="Filament Grams" Margin="0,0,20,4" />
+            <TextBlock Grid.Row="3" Grid.Column="1" Text="{Binding FilamentGrams, StringFormat='{}{0:F2} g'}" Margin="0,0,0,4" />
+            
+            <TextBlock Grid.Row="4" Grid.Column="0" Text="Estimated Time" Margin="0,0,20,4" />
+            <TextBlock Grid.Row="4" Grid.Column="1" Text="{Binding EstimatedTimeText}" Margin="0,0,0,4" />
+            
+            <TextBlock Grid.Row="5" Grid.Column="0" Text="Move Count" Margin="0,0,20,4" />
+            <TextBlock Grid.Row="5" Grid.Column="1" Text="{Binding MoveCount}" Margin="0,0,0,4" />
+
+        </Grid>
+
+        <views:LayerView Height="400" />
+    </StackPanel>
+
+</Window>

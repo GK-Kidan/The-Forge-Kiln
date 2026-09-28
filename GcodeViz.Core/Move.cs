@@ -1,10 +1,10 @@
 namespace GcodeViz.Core;
 
-
 public readonly struct Move
 {
     public Vec3 Start { get; }
     public Vec3 End { get; }
+    public Vec3 Direction => (End - Start) / Length;
     public double Extrusion { get; }
     public double FeedRate { get; }
     public int SourceLine { get; }
@@ -30,22 +30,7 @@ public readonly struct Move
             _ => SegmentType.None
         };
 
-    public double MoveTime(double length, double targetSpeed, double acceleration)
-    {
-    if (targetSpeed <= 0 || length <= 0) return 0;
-
-    double accelDistance = (targetSpeed * targetSpeed) / (2 * acceleration);
-
-    if (2 * accelDistance <= length)
-    {
-        // trapezoid: accelerate, cruise, decelerate
-    }
-    else
-    {
-        // triangle: never reaches targetSpeed
-    }
-    }
-
     public override string ToString() => $"L{SourceLine} [{LayerIndex}] {Start} -> {End} E{Extrusion:F4} {Type}";
     public double Length => Start.DistanceTo(End);
+    public bool IsZOnly => Start.X == End.X && Start.Y == End.Y && Start.Z != End.Z;
 }

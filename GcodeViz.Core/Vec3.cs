@@ -1,3 +1,5 @@
+using System.Numerics;
+
 namespace GcodeViz.Core;
 
 public readonly struct Vec3
@@ -5,6 +7,10 @@ public readonly struct Vec3
     public double X { get; }
     public double Y { get; }
     public double Z { get; }
+
+    public static Vec3 operator -(Vec3 a, Vec3 b) => new(a.X - b.X, a.Y - b.Y, a.Z - b.Z);
+    public static Vec3 operator /(Vec3 v, double s) => new(v.X / s, v.Y / s, v.Z / s);
+
 
     public Vec3(double x, double y, double z)
     {

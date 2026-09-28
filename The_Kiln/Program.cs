@@ -13,38 +13,49 @@ if (!info.Exists)
 
 var sw = System.Diagnostics.Stopwatch.StartNew();
 
-var commands = File.ReadLines(path)
-    .Select(line => GcodeLexer.Tokenise(line).FirstOrDefault())
-    .Where(w => w.Letter != '\0')
-    .Select(w => $"{w.Letter}{w.Value}");
-
-var counts = commands
-    .GroupBy(c => c)
-    .ToDictionary(g => g.Key, g => g.Count());
-
 sw.Stop();
 
 var moves = GcodeParser.Parse(File.ReadLines(path)).ToList();
 
-/*
-double netExtrusion = moves.Sum(m => m.Extrusion);
-double radius = 1.75 / 2.0;
-double volumeMm3 = netExtrusion * Math.PI * radius * radius;
-double massGrams = (volumeMm3 / 1000.0) * 1.24;
+Console.WriteLine(moves.Count);
 
-Console.WriteLine($"filament: {netExtrusion / 1000:F2} m");
-Console.WriteLine($"volume:   {volumeMm3 / 1000:F2} cm3");
-Console.WriteLine($"mass:     {massGrams:F2} g");
-*/
+var profile = new PrinterProfile();
+var run = new List<Move>();
 
-double naiveSeconds = moves
-    .Where(m => m.Length > 0 && m.FeedRate > 0)
-    .Sum(m => m.Length / (m.FeedRate / 60.0));
+double total = 0;
 
-var span = TimeSpan.FromSeconds(naiveSeconds);
-Console.WriteLine($"naive time: {span:hh\\:mm\\:ss}  ({naiveSeconds:N0} s)");
+foreach (Move m in moves)
+{
+    bool participates = m.Length > 0 && !m.IsZOnly;
 
-return 0; 
+    if (participates)
+    {
+        run.Add(m);
+    }
+    else
+    {
+        total += PlanAndTime(run, profile);
+        run.Clear();
+        total += TimeEstimator.EstimateSeconds(m, profile);
+    }
+}
+
+total += PlanAndTime(run, profile);
+
+return 0;
+
+static double PlanAndTime(IReadOnlyList<Move> run, PrinterProfile p)
+{
+    if (run.Count == 0) return 0;
+
+    double[] speeds = TimeEstimator.PlanSpeeds(run, p);
+
+    double t = 0;
+    for (int i = 0; i < run.Count; i++)
+        t += TimeEstimator.EstimateSeconds(run[i], p, speeds[i], speeds[i + 1]);
+
+    return t;
+}
 
 static string? CheckPath(string[] args)
 {
