@@ -16,11 +16,11 @@
         <vm:MainViewModel />
     </Design.DataContext>
 
-    <StackPanel Margin="20">
+    <Grid RowDefinitions="Auto,Auto,Auto,Auto,*,Auto,Auto" Margin="20">
 
-        <Button Content="Open G-Code File" Click="OnOpenClicked" />
+        <Button Grid.Row="0" Content="Open G-Code File" Click="OnOpenClicked" />
 
-        <Grid ColumnDefinitions="Auto,*" RowDefinitions="Auto,Auto,Auto,Auto,Auto,Auto" Margin="20">
+        <Grid Grid.Row="1" ColumnDefinitions="Auto,*" RowDefinitions="Auto,Auto,Auto,Auto,Auto,Auto" Margin="20">
 
             <TextBlock Grid.Row="0" Grid.Column="0" Text="File" Margin="0,0,20,4" />
             <TextBlock Grid.Row="0" Grid.Column="1" Text="{Binding FileName}" Margin="0,0,0,4" />
@@ -42,14 +42,29 @@
 
         </Grid>
 
-        <views:LayerView Height="400"
+        <views:LayerView Grid.Row="2" Height="200"
                  Model="{Binding Toolpath}"
                  LayerIndex="{Binding CurrentLayer}" />
         
-        <Slider Minimum="0"
+        <Slider Grid.Row="3" Minimum="0"
                 Maximum="{Binding LayerCount}"
                 Value="{Binding CurrentLayer}" />
+        
+        <Border Grid.Row="4" Background="Transparent"
+                PointerPressed="On3DPressed"
+                PointerMoved="On3DMoved"
+                PointerReleased="On3DReleased"
+                PointerWheelChanged="On3DWheel">
 
-    </StackPanel>
+            <views:ToolpathView3D x:Name="View3D" Model="{Binding Toolpath}" />
+        </Border>
+
+        <Slider Grid.Row="5" Minimum="0" Maximum="{Binding LayerCount}"
+                Value="{Binding #View3D.MinLayer}" />
+
+        <Slider Grid.Row="6" Minimum="0" Maximum="{Binding LayerCount}"
+                Value="{Binding #View3D.MaxLayer}" />
+
+    </Grid>
 
 </Window>

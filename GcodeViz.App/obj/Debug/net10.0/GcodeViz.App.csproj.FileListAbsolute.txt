@@ -93,3 +93,8 @@ C:\Users\Titan\Documents\GitHub\The-Forge-Kiln\GcodeViz.App\obj\Debug\net10.0\re
 C:\Users\Titan\Documents\GitHub\The-Forge-Kiln\GcodeViz.App\obj\Debug\net10.0\GcodeViz.App.pdb
 C:\Users\Titan\Documents\GitHub\The-Forge-Kiln\GcodeViz.App\obj\Debug\net10.0\GcodeViz.App.genruntimeconfig.cache
 C:\Users\Titan\Documents\GitHub\The-Forge-Kiln\GcodeViz.App\obj\Debug\net10.0\ref\GcodeViz.App.dll
+c:\Users\Titan\Documents\GitHub\The-Forge-Kiln\GcodeViz.App\bin\Debug\net10.0\Microsoft.DotNet.PlatformAbstractions.dll
+c:\Users\Titan\Documents\GitHub\The-Forge-Kiln\GcodeViz.App\bin\Debug\net10.0\Microsoft.Extensions.DependencyModel.dll
+c:\Users\Titan\Documents\GitHub\The-Forge-Kiln\GcodeViz.App\bin\Debug\net10.0\Silk.NET.Core.dll
+c:\Users\Titan\Documents\GitHub\The-Forge-Kiln\GcodeViz.App\bin\Debug\net10.0\Silk.NET.Maths.dll
+c:\Users\Titan\Documents\GitHub\The-Forge-Kiln\GcodeViz.App\bin\Debug\net10.0\Silk.NET.OpenGL.dll

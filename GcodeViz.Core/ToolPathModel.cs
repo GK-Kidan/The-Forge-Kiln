@@ -9,6 +9,8 @@ public sealed class ToolpathModel
     public double MaxX {  get; init; }
     public double MinY {  get; init; }
     public double MaxY {  get; init; }
+    public double MinZ {  get; init; }
+    public double MaxZ {  get; init; }
 
     public static ToolpathModel Build(IReadOnlyList<Move> moves)
     {
@@ -26,13 +28,19 @@ public sealed class ToolpathModel
 
         double minX = double.MaxValue, maxX = double.MinValue;
         double minY = double.MaxValue, maxY = double.MinValue;
+        double minZ = double.MaxValue, maxZ = double.MinValue;
 
         foreach (Move m in moves)
         {
+            if (m.LayerIndex < 0) continue;
+            if (m.Type != SegmentType.Extrusion) continue;
+            
             minX = Math.Min(minX, Math.Min(m.Start.X, m.End.X));
             maxX = Math.Max(maxX, Math.Max(m.Start.X, m.End.X));
             minY = Math.Min(minY, Math.Min(m.Start.Y, m.End.Y));
             maxY = Math.Max(maxY, Math.Max(m.Start.Y, m.End.Y));
+            minZ = Math.Min(minZ, Math.Min(m.Start.Z, m.End.Z));
+            maxZ = Math.Max(maxZ, Math.Max(m.Start.Z, m.End.Z));
 }
 
         return new ToolpathModel
@@ -41,7 +49,9 @@ public sealed class ToolpathModel
             MinX = minX,
             MaxX = maxX,
             MinY = minY,
-            MaxY = maxY
+            MaxY = maxY,
+            MinZ = minZ,
+            MaxZ = maxZ
         };
     }
 }
