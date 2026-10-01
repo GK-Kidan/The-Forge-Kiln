@@ -13,7 +13,7 @@ public partial class MainWindow : Window
 {
     private void On3DPressed(object? sender, PointerPressedEventArgs e)
     => View3D.BeginDrag(e.GetPosition(View3D));
-
+    
     private void On3DMoved(object? sender, PointerEventArgs e)
         => View3D.Drag(e.GetPosition(View3D));
 

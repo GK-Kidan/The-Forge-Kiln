@@ -7,8 +7,6 @@ using Avalonia.OpenGL.Controls;
 using Silk.NET.OpenGL;
 using System.Collections.Generic;
 using Avalonia;
-using Avalonia.Media;
-using Avalonia.Input;
 
 namespace GcodeViz.App.Views;
 
@@ -27,6 +25,22 @@ public class ToolpathView3D : OpenGlControlBase
     private float _distance = 170f;
     private Point _lastPointer;
     private bool _dragging;
+    public static readonly StyledProperty<double> ElapsedSecondsProperty =
+    AvaloniaProperty.Register<ToolpathView3D, double>(nameof(ElapsedSeconds));
+    public static readonly StyledProperty<double[]?> TimesProperty =
+        AvaloniaProperty.Register<ToolpathView3D, double[]?>(nameof(Times));
+
+    public double[]? Times
+    {
+        get => GetValue(TimesProperty);
+        set => SetValue(TimesProperty, value);
+    }
+    public double ElapsedSeconds
+    {
+        get => GetValue(ElapsedSecondsProperty);
+        set => SetValue(ElapsedSecondsProperty, value);
+    }
+
     public static readonly StyledProperty<ToolpathModel?> ModelProperty =
     AvaloniaProperty.Register<ToolpathView3D, ToolpathModel?>(nameof(Model));
 
@@ -50,6 +64,7 @@ public class ToolpathView3D : OpenGlControlBase
 
     static ToolpathView3D()
     {
+        ElapsedSecondsProperty.Changed.AddClassHandler<ToolpathView3D>((v, _) => v.RequestNextFrameRendering());
         ModelProperty.Changed.AddClassHandler<ToolpathView3D>((view, _) => 
         {
             view.MaxLayer = (view.Model?.Layers.Count ?? 1) - 1;
@@ -68,19 +83,20 @@ public class ToolpathView3D : OpenGlControlBase
     
     private const string VertexSource = @"#version 300 es
 layout (location = 0) in vec3 aPos;
+layout (location = 1) in vec3 aColor;
+out vec3 vColor;
 uniform mat4 uMvp;
 void main()
 {
     gl_Position = uMvp * vec4(aPos, 1.0);
+    vColor = aColor;
 }";
 
     private const string FragmentSource = @"#version 300 es
 precision mediump float;
+in vec3 vColor;
 out vec4 FragColor;
-void main()
-{
-    FragColor = vec4(1.0, 0.5, 0.2, 1.0);
-}";
+void main() { FragColor = vec4(vColor, 1.0); }";
 
 
     private static float[] BuildVertices(ToolpathModel model, out int vertexCount, out int[] layerStarts)
@@ -91,24 +107,32 @@ void main()
         for(int i = 0; i < model.Layers.Count; i++)
         {
 
-            starts[i] = list.Count / 3;
+            starts[i] = list.Count / 6;
 
             foreach (Move m in model.Layers[i])
             {
-                if (m.Type != SegmentType.Extrusion) continue;
-
+                (float r, float g, float b) = m.Type switch
+                {
+                    SegmentType.Extrusion => (1.0f, 0.5f, 0.2f),
+                    SegmentType.Travel    => (0f, 0f, 0f),
+                    SegmentType.Wipe      => (0.5f, 0.2f, 0.5f),
+                    _                     => (0.2f, 0.2f, 0.2f)
+                };
+                
                 list.Add((float)m.Start.X);
                 list.Add((float)m.Start.Y);
                 list.Add((float)m.Start.Z);
+                list.Add(r); list.Add(g); list.Add(b);
                 list.Add((float)m.End.X);
                 list.Add((float)m.End.Y);
                 list.Add((float)m.End.Z);
+                list.Add(r); list.Add(g); list.Add(b);
             }
         }
 
-        starts[model.Layers.Count] = list.Count / 3;
+        starts[model.Layers.Count] = list.Count / 6;
 
-        vertexCount = list.Count / 3;
+        vertexCount = list.Count / 6;
         layerStarts = starts;
         return list.ToArray();
     }
@@ -152,8 +176,10 @@ void main()
         _vao = _gl.GenVertexArray();
         _gl.BindVertexArray(_vao);
         _gl.BindBuffer(BufferTargetARB.ArrayBuffer, _vbo);
-        _gl.VertexAttribPointer(0, 3, VertexAttribPointerType.Float, false, 3 * sizeof(float), (void*)0);
+        _gl.VertexAttribPointer(0, 3, VertexAttribPointerType.Float, false, 6 * sizeof(float), (void*)0);
         _gl.EnableVertexAttribArray(0);
+        _gl.VertexAttribPointer(1, 3, VertexAttribPointerType.Float, false, 6 * sizeof(float), (void*)(3 * sizeof(float)));
+        _gl.EnableVertexAttribArray(1);
 
     }
 
@@ -208,7 +234,7 @@ void main()
 
         _gl.BindVertexArray(_vao);
         _gl.BindBuffer(BufferTargetARB.ArrayBuffer, _vbo);
-        _gl.VertexAttribPointer(0, 3, VertexAttribPointerType.Float, false, 3 * sizeof(float), (void*)0);
+        _gl.VertexAttribPointer(0, 3, VertexAttribPointerType.Float, false, 6 * sizeof(float), (void*)0);
         _gl.EnableVertexAttribArray(0);
 
 
@@ -218,11 +244,20 @@ void main()
         int lo = Math.Clamp(MinLayer, 0, lastLayer);
         int hi = Math.Clamp(MaxLayer, lo, lastLayer);
 
+        var times = Times;
         int first = _layerStarts[lo];
         int count = _layerStarts[hi + 1] - first;
 
+        if (times is not null && ElapsedSeconds > 0)
+        {
+            int index = Array.BinarySearch(times, ElapsedSeconds);
+            if (index < 0) index = ~index;
 
-        _gl.DrawArrays(PrimitiveType.Lines, first, (uint)count);                  
+            int playbackEnd = Math.Clamp(index * 2, first, first + count);
+            count = playbackEnd - first;
+        }
+
+        _gl.DrawArrays(PrimitiveType.Lines, first, (uint)count);                
     }
 
     protected override void OnOpenGlDeinit(GlInterface glInterface)

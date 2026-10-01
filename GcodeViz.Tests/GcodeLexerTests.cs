@@ -144,17 +144,26 @@ public class GcodeLexerTests
     }
 
     [Fact]
-public void StraightRunCarriesSpeedThroughJunctions()
-{
-    var moves = new[]
+    public void StraightRunCarriesSpeedThroughJunctions()
     {
-        new Move(new Vec3(0,0,0), new Vec3(1,0,0), 0.1, 6000, 0, 0),
-        new Move(new Vec3(1,0,0), new Vec3(2,0,0), 0.1, 6000, 0, 0),
-        new Move(new Vec3(2,0,0), new Vec3(3,0,0), 0.1, 6000, 0, 0),
-    };
+        var moves = new[]
+        {
+            new Move(new Vec3(0,0,0), new Vec3(1,0,0), 0.1, 6000, 0, 0),
+            new Move(new Vec3(1,0,0), new Vec3(2,0,0), 0.1, 6000, 0, 0),
+            new Move(new Vec3(2,0,0), new Vec3(3,0,0), 0.1, 6000, 0, 0),
+        };
 
-    double[] speeds = TimeEstimator.PlanSpeeds(moves, new PrinterProfile());
+        double[] speeds = TimeEstimator.PlanSpeeds(moves, new PrinterProfile());
 
-    Assert.Equal(new double[] { 0, 100, 100, 0 }, speeds.Select(s => Math.Round(s, 3)));
-}
+        Assert.Equal(new double[] { 0, 100, 100, 0 }, speeds.Select(s => Math.Round(s, 3)));
+    }
+    
+    [Fact]
+    public void CumulativeTimesMatchMoveCount()
+    {
+        var moves = GcodeParser.Parse(new[] { "G1 X10 E0.1", "G92 E0", "G1 X20 E0.1" }).ToList();
+        var a = GcodeAnalyser.Analyse(moves, new PrinterProfile());
+
+        Assert.Equal(moves.Count, a.CumulativeMoveTimes.Count);
+    }
 }

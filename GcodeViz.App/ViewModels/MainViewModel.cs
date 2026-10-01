@@ -3,6 +3,8 @@ using System.Threading.Tasks;
 using CommunityToolkit.Mvvm.ComponentModel;
 using System.IO;
 using System.Linq;
+using Avalonia.Threading;
+using CommunityToolkit.Mvvm.Input;
 using GcodeViz.Core;
 
 namespace GcodeViz.App.ViewModels;
@@ -10,7 +12,31 @@ namespace GcodeViz.App.ViewModels;
 public partial class MainViewModel : ViewModelBase
 {
     public string EstimatedTimeText => TimeSpan.FromSeconds(EstimatedSeconds).ToString(@"hh\:mm\:ss");
+    private readonly DispatcherTimer _timer = new() { Interval = TimeSpan.FromMilliseconds(16) };
 
+    public MainViewModel()
+    {
+    _timer.Tick += (_, _) =>
+    {
+        ElapsedSeconds += 0.016 * PlaybackSpeed;
+        if (ElapsedSeconds >= EstimatedSeconds)
+        {
+            ElapsedSeconds = EstimatedSeconds;
+            _timer.Stop();
+        }
+    };
+    }
+
+    [RelayCommand]
+    private void TogglePlayback()
+    {
+        if (_timer.IsEnabled) _timer.Stop();
+        else _timer.Start();
+    }
+
+    [ObservableProperty] public partial double PlaybackSpeed { get; set; } = 100;
+    [ObservableProperty] public partial double[]? Times { get; set; }
+    [ObservableProperty] public partial double ElapsedSeconds { get; set; }
     [ObservableProperty] public partial string FileName { get; set; } = "(no file)";
     [ObservableProperty] public partial int LayerCount { get; set; } = 0;
     [ObservableProperty] public partial double FilamentMetres { get; set; } = 0;
@@ -36,6 +62,7 @@ public partial class MainViewModel : ViewModelBase
         });
 
     Toolpath = result.toolpath;
+    Times = result.analysis.CumulativeMoveTimes.ToArray();
     MoveCount = result.analysis.MoveCount;
     LayerCount = result.analysis.LayerCount;
     FilamentMetres = result.analysis.FilamentMetres;

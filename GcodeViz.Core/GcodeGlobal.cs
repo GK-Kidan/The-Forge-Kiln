@@ -1,14 +1,13 @@
-
 using System;
 
 namespace GcodeViz.Core;
 
 public static class GcodeAnalyser
 {
-
     public static GcodeAnalysis Analyse(IReadOnlyList<Move> moves, PrinterProfile p)
     {
         var run = new List<Move>();
+        var CummulativeTime = new List<double>();
 
         double totalSeconds = 0;
 
@@ -22,13 +21,15 @@ public static class GcodeAnalyser
             }
             else
             {
-                totalSeconds += PlanAndTime(run, p);
+                PlanAndTime(run, p, CummulativeTime , ref totalSeconds);
                 run.Clear();
+
                 totalSeconds += TimeEstimator.EstimateSeconds(m, p);
+                CummulativeTime.Add(totalSeconds);
             }
         }
 
-        totalSeconds += PlanAndTime(run, p);
+        PlanAndTime(run, p, CummulativeTime, ref totalSeconds);
 
         int layerCount = moves.Max(m => m.LayerIndex) + 1;
         double netExtrusion = moves.Sum(m => m.Extrusion);
@@ -39,6 +40,7 @@ public static class GcodeAnalyser
 
         return new GcodeAnalysis
         {
+            CumulativeMoveTimes = CummulativeTime   ,
             MoveCount = moves.Count,
             LayerCount = layerCount,
             FilamentMetres = netExtrusion/1000,
@@ -46,8 +48,10 @@ public static class GcodeAnalyser
             EstimatedSeconds = totalSeconds
         };
     }
+
     public sealed record GcodeAnalysis
     {
+        public required IReadOnlyList<double> CumulativeMoveTimes { get; init; }
         public int MoveCount { get; init; }
         public int LayerCount { get; init; }
         public double FilamentMetres { get; init; }
@@ -55,16 +59,16 @@ public static class GcodeAnalyser
         public double EstimatedSeconds { get; init; }
     }
     
-    static double PlanAndTime(IReadOnlyList<Move> run, PrinterProfile p)
+    private static void PlanAndTime(IReadOnlyList<Move> run, PrinterProfile p, List<double> Cumulative, ref double total)
     {
-        if (run.Count == 0) return 0;
+        if (run.Count == 0) return;
 
         double[] speeds = TimeEstimator.PlanSpeeds(run, p);
 
-        double t = 0;
         for (int i = 0; i < run.Count; i++)
-            t += TimeEstimator.EstimateSeconds(run[i], p, speeds[i], speeds[i + 1]);
-
-        return t;
+        {
+            total += TimeEstimator.EstimateSeconds(run[i], p, speeds[i], speeds[i + 1]);
+            Cumulative.Add(total);
+        }
     }
 }
