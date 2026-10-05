@@ -14,6 +14,9 @@ public sealed class ToolpathModel
 
     public static ToolpathModel Build(IReadOnlyList<Move> moves)
     {
+        if (moves.Count == 0)
+        return new ToolpathModel { Layers = [], MinX = 0, MaxX = 0, MinY = 0, MaxY = 0, MinZ = 0, MaxZ = 0};
+        
         int LayerCount = moves.Max(m => m.LayerIndex) + 1;
 
         var layers = new List<Move>[LayerCount];

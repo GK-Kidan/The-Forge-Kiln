@@ -33,8 +33,10 @@ public partial class MainViewModel : ViewModelBase
         if (_timer.IsEnabled) _timer.Stop();
         else _timer.Start();
     }
-
+    [ObservableProperty] public partial string StatusMessage { get; set; } = "";
     [ObservableProperty] public partial double PlaybackSpeed { get; set; } = 100;
+    [ObservableProperty] public partial double LoadFraction { get; set; } = 0;
+    [ObservableProperty] public partial int LoadLineCount { get; set; } = 0;
     [ObservableProperty] public partial double[]? Times { get; set; }
     [ObservableProperty] public partial double ElapsedSeconds { get; set; }
     [ObservableProperty] public partial string FileName { get; set; } = "(no file)";
@@ -51,22 +53,41 @@ public partial class MainViewModel : ViewModelBase
 
     public async Task LoadFileAsync(string path)
     {
-        FileName = Path.GetFileName(path);
+        LoadFraction = 0;
+        StatusMessage = "Loading...";
 
-        var result = await Task.Run(() =>
+        try
         {
-            var moves = GcodeParser.Parse(File.ReadLines(path)).ToList();
-            var analysis = GcodeAnalyser.Analyse(moves, new PrinterProfile());
-            var toolpath = ToolpathModel.Build(moves);
-            return (analysis, toolpath);
-        });
+            var progress = new Progress<Parse_Loader.ParseProgress>(p =>
+            {
+                LoadFraction = p.Fraction;
+                LoadLineCount = p.MoveCount;
+            });
 
-    Toolpath = result.toolpath;
-    Times = result.analysis.CumulativeMoveTimes.ToArray();
-    MoveCount = result.analysis.MoveCount;
-    LayerCount = result.analysis.LayerCount;
-    FilamentMetres = result.analysis.FilamentMetres;
-    FilamentGrams = result.analysis.FilamentGrams;
-    EstimatedSeconds = result.analysis.EstimatedSeconds;
+            var result = await Task.Run(() =>
+            {
+                var moves = Parse_Loader.ParseFile(path, progress).ToList();
+                var analysis = GcodeAnalyser.Analyse(moves, new PrinterProfile());
+                var toolpath = ToolpathModel.Build(moves);
+                return (analysis, toolpath);
+            });
+            
+            LoadFraction = 1;
+        
+            FileName = Path.GetFileName(path);
+            Toolpath = result.toolpath;
+            Times = result.analysis.CumulativeMoveTimes.ToArray();
+            MoveCount = result.analysis.MoveCount;
+            LayerCount = result.analysis.LayerCount;
+            FilamentMetres = result.analysis.FilamentMetres;
+            FilamentGrams = result.analysis.FilamentGrams;
+            EstimatedSeconds = result.analysis.EstimatedSeconds;
+            
+            StatusMessage = "";
+        }
+        catch (FileNotFoundException) { StatusMessage = "File not found."; }
+        catch (IOException ex)        { StatusMessage = $"Could not read the file: {ex.Message}"; }
+        catch (Exception)             { StatusMessage = "This doesn't look like a valid G-code file."; }
+
     }
 }

@@ -31,7 +31,7 @@ public static class GcodeAnalyser
 
         PlanAndTime(run, p, CummulativeTime, ref totalSeconds);
 
-        int layerCount = moves.Max(m => m.LayerIndex) + 1;
+        int layerCount = moves.Select(m => m.LayerIndex).DefaultIfEmpty(-1).Max() + 1;
         double netExtrusion = moves.Sum(m => m.Extrusion);
 
         double radius = p.FilamentDiameter / 2;

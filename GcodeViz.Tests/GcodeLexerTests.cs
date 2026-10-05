@@ -166,4 +166,26 @@ public class GcodeLexerTests
 
         Assert.Equal(moves.Count, a.CumulativeMoveTimes.Count);
     }
+    
+    [Fact]
+    public void EmptyFileDoesNotThrow()
+    {
+        var moves = GcodeParser.Parse(Array.Empty<string>()).ToList();
+        var a = GcodeAnalyser.Analyse(moves, new PrinterProfile());
+
+        Assert.Equal(0, a.MoveCount);
+    }
+
+    [Fact]
+    public void FileWithNoLayerMarkersStillParses()
+    {
+        var moves = GcodeParser.Parse(new[]
+        {
+            "G1 X10 E0.1",
+            "G1 X20 E0.1"
+        }).ToList();
+
+        var a = GcodeAnalyser.Analyse(moves, new PrinterProfile());
+        Assert.Equal(2, a.MoveCount);
+    }
 }

@@ -1,6 +1,7 @@
 using System;
 using GcodeViz.Core;
 using System.Numerics;
+using System.Diagnostics;
 using Avalonia.Controls;
 using Avalonia.OpenGL;
 using Avalonia.OpenGL.Controls;
@@ -15,6 +16,7 @@ public class ToolpathView3D : OpenGlControlBase
     private int[] _layerStarts = [];
     private GL _gl = null!;
     private bool _needsUpload;
+    private int _showTravelLocation;
     private uint _vao;
     private uint _vbo;
     private uint _program;
@@ -25,6 +27,14 @@ public class ToolpathView3D : OpenGlControlBase
     private float _distance = 170f;
     private Point _lastPointer;
     private bool _dragging;
+    public static readonly StyledProperty<bool> ShowTravelProperty =
+    AvaloniaProperty.Register<ToolpathView3D, bool>(nameof(ShowTravel));
+
+    public bool ShowTravel
+    {
+        get => GetValue(ShowTravelProperty);
+        set => SetValue(ShowTravelProperty, value);
+    }
     public static readonly StyledProperty<double> ElapsedSecondsProperty =
     AvaloniaProperty.Register<ToolpathView3D, double>(nameof(ElapsedSeconds));
     public static readonly StyledProperty<double[]?> TimesProperty =
@@ -65,6 +75,7 @@ public class ToolpathView3D : OpenGlControlBase
     static ToolpathView3D()
     {
         ElapsedSecondsProperty.Changed.AddClassHandler<ToolpathView3D>((v, _) => v.RequestNextFrameRendering());
+        ShowTravelProperty.Changed.AddClassHandler<ToolpathView3D>((v, _) => v.RequestNextFrameRendering());
         ModelProperty.Changed.AddClassHandler<ToolpathView3D>((view, _) => 
         {
             view.MaxLayer = (view.Model?.Layers.Count ?? 1) - 1;
@@ -83,8 +94,8 @@ public class ToolpathView3D : OpenGlControlBase
     
     private const string VertexSource = @"#version 300 es
 layout (location = 0) in vec3 aPos;
-layout (location = 1) in vec3 aColor;
-out vec3 vColor;
+layout (location = 1) in vec4 aColor;
+out vec4 vColor;
 uniform mat4 uMvp;
 void main()
 {
@@ -94,45 +105,49 @@ void main()
 
     private const string FragmentSource = @"#version 300 es
 precision mediump float;
-in vec3 vColor;
+uniform bool uShowTravel;
+in vec4 vColor;
 out vec4 FragColor;
-void main() { FragColor = vec4(vColor, 1.0); }";
+void main()
+{
+    if (vColor.a < 0.5 && !uShowTravel) discard;
+    FragColor = vec4(vColor.rgb, 1.0);
+}";
 
 
     private static float[] BuildVertices(ToolpathModel model, out int vertexCount, out int[] layerStarts)
     {
         var list = new List<float>();
         var starts = new int[model.Layers.Count + 1];
-
         for(int i = 0; i < model.Layers.Count; i++)
         {
 
-            starts[i] = list.Count / 6;
+            starts[i] = list.Count / 7;
 
             foreach (Move m in model.Layers[i])
             {
-                (float r, float g, float b) = m.Type switch
+                (float r, float g, float b, float a) = m.Type switch
                 {
-                    SegmentType.Extrusion => (1.0f, 0.5f, 0.2f),
-                    SegmentType.Travel    => (0f, 0f, 0f),
-                    SegmentType.Wipe      => (0.5f, 0.2f, 0.5f),
-                    _                     => (0.2f, 0.2f, 0.2f)
+                    SegmentType.Extrusion => (1.0f, 0.5f, 0.2f, 1.0f),
+                    SegmentType.Travel    => (0.3f, 0.3f, 0.35f, 0.0f),
+                    SegmentType.Wipe      => (0.5f, 0.2f, 0.5f, 1.0f),
+                    _                     => (0.2f, 0.2f, 0.2f, 1.0f)
                 };
                 
                 list.Add((float)m.Start.X);
                 list.Add((float)m.Start.Y);
                 list.Add((float)m.Start.Z);
-                list.Add(r); list.Add(g); list.Add(b);
+                list.Add(r); list.Add(g); list.Add(b); list.Add(a);
                 list.Add((float)m.End.X);
                 list.Add((float)m.End.Y);
                 list.Add((float)m.End.Z);
-                list.Add(r); list.Add(g); list.Add(b);
+                list.Add(r); list.Add(g); list.Add(b);  list.Add(a);
             }
         }
 
-        starts[model.Layers.Count] = list.Count / 6;
+        starts[model.Layers.Count] = list.Count / 7;
 
-        vertexCount = list.Count / 6;
+        vertexCount = list.Count / 7;
         layerStarts = starts;
         return list.ToArray();
     }
@@ -162,6 +177,7 @@ void main() { FragColor = vec4(vColor, 1.0); }";
         _gl.LinkProgram(_program);
 
         _mvpLocation = _gl.GetUniformLocation(_program, "uMvp");
+        _showTravelLocation = _gl.GetUniformLocation(_program, "uShowTravel");
 
         string log = _gl.GetProgramInfoLog(_program);
         if (!string.IsNullOrWhiteSpace(log))
@@ -176,9 +192,9 @@ void main() { FragColor = vec4(vColor, 1.0); }";
         _vao = _gl.GenVertexArray();
         _gl.BindVertexArray(_vao);
         _gl.BindBuffer(BufferTargetARB.ArrayBuffer, _vbo);
-        _gl.VertexAttribPointer(0, 3, VertexAttribPointerType.Float, false, 6 * sizeof(float), (void*)0);
+        _gl.VertexAttribPointer(0, 3, VertexAttribPointerType.Float, false, 7 * sizeof(float), (void*)0);
         _gl.EnableVertexAttribArray(0);
-        _gl.VertexAttribPointer(1, 3, VertexAttribPointerType.Float, false, 6 * sizeof(float), (void*)(3 * sizeof(float)));
+        _gl.VertexAttribPointer(1, 4, VertexAttribPointerType.Float, false, 7 * sizeof(float), (void*)(3 * sizeof(float)));
         _gl.EnableVertexAttribArray(1);
 
     }
@@ -188,6 +204,7 @@ void main() { FragColor = vec4(vColor, 1.0); }";
         if (_needsUpload && Model is not null)
         {
             float[] verts = BuildVertices(Model, out vertexCount, out _layerStarts);
+            Debug.WriteLine($"floats={verts.Length} vertexCount={vertexCount} ratio={verts.Length / (double)vertexCount}");
             _gl.BindBuffer(BufferTargetARB.ArrayBuffer, _vbo);
             _gl.BufferData<float>(BufferTargetARB.ArrayBuffer, verts, BufferUsageARB.StaticDraw);
             _needsUpload = false;
@@ -204,6 +221,7 @@ void main() { FragColor = vec4(vColor, 1.0); }";
         }
 
         _gl.UseProgram(_program);
+        _gl.Uniform1(_showTravelLocation, ShowTravel ? 1 : 0);
 
         float aspect = (float)(Bounds.Width / Bounds.Height);
 
@@ -234,7 +252,9 @@ void main() { FragColor = vec4(vColor, 1.0); }";
 
         _gl.BindVertexArray(_vao);
         _gl.BindBuffer(BufferTargetARB.ArrayBuffer, _vbo);
-        _gl.VertexAttribPointer(0, 3, VertexAttribPointerType.Float, false, 6 * sizeof(float), (void*)0);
+        _gl.VertexAttribPointer(1, 4, VertexAttribPointerType.Float, false, 7 * sizeof(float), (void*)(3 * sizeof(float)));
+        _gl.EnableVertexAttribArray(1);
+        _gl.VertexAttribPointer(0, 3, VertexAttribPointerType.Float, false, 7 * sizeof(float), (void*)0);
         _gl.EnableVertexAttribArray(0);
 
 

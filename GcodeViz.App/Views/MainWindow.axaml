@@ -16,11 +16,13 @@
         <vm:MainViewModel />
     </Design.DataContext>
 
-    <Grid RowDefinitions="Auto,Auto,Auto,Auto,*,Auto,Auto,Auto,Auto" Margin="20">
+    <Grid RowDefinitions="Auto,Auto,Auto,Auto,Auto,*,Auto,Auto,Auto,Auto,Auto,Auto,Auto" Margin="20">
 
         <Button Grid.Row="0" Content="Open G-Code File" Click="OnOpenClicked" />
 
-        <Grid Grid.Row="1" ColumnDefinitions="Auto,*" RowDefinitions="Auto,Auto,Auto,Auto,Auto,Auto" Margin="20">
+        <ProgressBar Grid.Row="1" Minimum="0" Maximum="1" Value="{Binding LoadFraction}" />
+
+        <Grid Grid.Row="2" ColumnDefinitions="Auto,*" RowDefinitions="Auto,Auto,Auto,Auto,Auto,Auto" Margin="20">
 
             <TextBlock Grid.Row="0" Grid.Column="0" Text="File" Margin="0,0,20,4" />
             <TextBlock Grid.Row="0" Grid.Column="1" Text="{Binding FileName}" Margin="0,0,0,4" />
@@ -42,15 +44,15 @@
 
         </Grid>
 
-        <views:LayerView Grid.Row="2" Height="200"
+        <views:LayerView Grid.Row="3" Height="200"
                  Model="{Binding Toolpath}"
                  LayerIndex="{Binding CurrentLayer}" />
         
-        <Slider Grid.Row="3" Minimum="0"
+        <Slider Grid.Row="4" Minimum="0"
                 Maximum="{Binding LayerCount}"
                 Value="{Binding CurrentLayer}" />
         
-        <Border Grid.Row="4" Background="Transparent"
+        <Border Grid.Row="5" Background="Transparent"
                 PointerPressed="On3DPressed"
                 PointerMoved="On3DMoved"
                 PointerReleased="On3DReleased"
@@ -62,18 +64,24 @@
                                     ElapsedSeconds="{Binding ElapsedSeconds}" />
         </Border>
 
-        <Slider Grid.Row="5" Minimum="0" Maximum="{Binding LayerCount}"
+        <Slider Grid.Row="6" Minimum="0" Maximum="{Binding LayerCount}"
                 Value="{Binding #View3D.MinLayer}" />
 
-        <Slider Grid.Row="6" Minimum="0" Maximum="{Binding LayerCount}"
+        <Slider Grid.Row="7" Minimum="0" Maximum="{Binding LayerCount}"
                 Value="{Binding #View3D.MaxLayer}" />
 
-        <StackPanel Grid.Row="7" Orientation="Horizontal">
+        <StackPanel Grid.Row="8" Orientation="Horizontal">
             <Button Content="Play/Pause" Command="{Binding TogglePlaybackCommand}" />
             <TextBlock Text="{Binding ElapsedSeconds, StringFormat='{}{0:F1} s'}" VerticalAlignment="Center" Margin="10,0" />
         </StackPanel>
 
-        <Slider Grid.Row="8" Minimum="0" Maximum="{Binding EstimatedSeconds}" Value="{Binding ElapsedSeconds}" />
+        <Slider Grid.Row="9" Minimum="0" Maximum="{Binding EstimatedSeconds}" Value="{Binding ElapsedSeconds}" />
+        
+        <TextBlock Grid.Row="10" Text="{Binding LoadLineCount, StringFormat='{}{0:N0} lines'}" />
+
+        <TextBlock Grid.Row="11" Text="{Binding StatusMessage}" Foreground="OrangeRed" />
+
+        <CheckBox Grid.Row="12" Content="Show travel" IsChecked="{Binding #View3D.ShowTravel}" />
     </Grid>
 
 </Window>
