@@ -1,17 +1,17 @@
 {
   "format": 1,
   "restore": {
-    "c:\\Users\\Titan\\Documents\\GitHub\\The-Forge-Kiln\\GcodeViz.App\\GcodeViz.App.csproj": {}
+    "C:\\Users\\Titan\\Documents\\GitHub\\The-Forge-Kiln\\GcodeViz.App\\GcodeViz.App.csproj": {}
   },
   "projects": {
-    "c:\\Users\\Titan\\Documents\\GitHub\\The-Forge-Kiln\\GcodeViz.App\\GcodeViz.App.csproj": {
+    "C:\\Users\\Titan\\Documents\\GitHub\\The-Forge-Kiln\\GcodeViz.App\\GcodeViz.App.csproj": {
       "version": "1.0.0",
       "restore": {
-        "projectUniqueName": "c:\\Users\\Titan\\Documents\\GitHub\\The-Forge-Kiln\\GcodeViz.App\\GcodeViz.App.csproj",
+        "projectUniqueName": "C:\\Users\\Titan\\Documents\\GitHub\\The-Forge-Kiln\\GcodeViz.App\\GcodeViz.App.csproj",
         "projectName": "GcodeViz.App",
-        "projectPath": "c:\\Users\\Titan\\Documents\\GitHub\\The-Forge-Kiln\\GcodeViz.App\\GcodeViz.App.csproj",
+        "projectPath": "C:\\Users\\Titan\\Documents\\GitHub\\The-Forge-Kiln\\GcodeViz.App\\GcodeViz.App.csproj",
         "packagesPath": "C:\\Users\\Titan\\.nuget\\packages\\",
-        "outputPath": "c:\\Users\\Titan\\Documents\\GitHub\\The-Forge-Kiln\\GcodeViz.App\\obj\\",
+        "outputPath": "C:\\Users\\Titan\\Documents\\GitHub\\The-Forge-Kiln\\GcodeViz.App\\obj\\",
         "projectStyle": "PackageReference",
         "configFilePaths": [
           "C:\\Users\\Titan\\AppData\\Roaming\\NuGet\\NuGet.Config"
@@ -27,8 +27,8 @@
             "framework": "net10.0",
             "targetAlias": "net10.0",
             "projectReferences": {
-              "c:\\Users\\Titan\\Documents\\GitHub\\The-Forge-Kiln\\GcodeViz.Core\\GcodeViz.Core.csproj": {
-                "projectPath": "c:\\Users\\Titan\\Documents\\GitHub\\The-Forge-Kiln\\GcodeViz.Core\\GcodeViz.Core.csproj"
+              "C:\\Users\\Titan\\Documents\\GitHub\\The-Forge-Kiln\\GcodeViz.COre\\GcodeViz.Core.csproj": {
+                "projectPath": "C:\\Users\\Titan\\Documents\\GitHub\\The-Forge-Kiln\\GcodeViz.COre\\GcodeViz.Core.csproj"
               }
             }
           }
@@ -373,14 +373,14 @@
         }
       }
     },
-    "c:\\Users\\Titan\\Documents\\GitHub\\The-Forge-Kiln\\GcodeViz.Core\\GcodeViz.Core.csproj": {
+    "C:\\Users\\Titan\\Documents\\GitHub\\The-Forge-Kiln\\GcodeViz.COre\\GcodeViz.Core.csproj": {
       "version": "1.0.0",
       "restore": {
-        "projectUniqueName": "c:\\Users\\Titan\\Documents\\GitHub\\The-Forge-Kiln\\GcodeViz.Core\\GcodeViz.Core.csproj",
+        "projectUniqueName": "C:\\Users\\Titan\\Documents\\GitHub\\The-Forge-Kiln\\GcodeViz.COre\\GcodeViz.Core.csproj",
         "projectName": "GcodeViz.Core",
-        "projectPath": "c:\\Users\\Titan\\Documents\\GitHub\\The-Forge-Kiln\\GcodeViz.Core\\GcodeViz.Core.csproj",
+        "projectPath": "C:\\Users\\Titan\\Documents\\GitHub\\The-Forge-Kiln\\GcodeViz.COre\\GcodeViz.Core.csproj",
         "packagesPath": "C:\\Users\\Titan\\.nuget\\packages\\",
-        "outputPath": "c:\\Users\\Titan\\Documents\\GitHub\\The-Forge-Kiln\\GcodeViz.Core\\obj\\",
+        "outputPath": "C:\\Users\\Titan\\Documents\\GitHub\\The-Forge-Kiln\\GcodeViz.COre\\obj\\",
         "projectStyle": "PackageReference",
         "configFilePaths": [
           "C:\\Users\\Titan\\AppData\\Roaming\\NuGet\\NuGet.Config"

@@ -1,8 +1,8 @@
 {
   "version": 2,
-  "dgSpecHash": "zq+yoJHeUro=",
+  "dgSpecHash": "Lma7e7ZrwcI=",
   "success": true,
-  "projectFilePath": "c:\\Users\\Titan\\Documents\\GitHub\\The-Forge-Kiln\\GcodeViz.App\\GcodeViz.App.csproj",
+  "projectFilePath": "C:\\Users\\Titan\\Documents\\GitHub\\The-Forge-Kiln\\GcodeViz.App\\GcodeViz.App.csproj",
   "expectedPackageFiles": [
     "C:\\Users\\Titan\\.nuget\\packages\\avalonia\\12.1.3\\avalonia.12.1.3.nupkg.sha512",
     "C:\\Users\\Titan\\.nuget\\packages\\avalonia.angle.windows.natives\\2.1.27548.20260419\\avalonia.angle.windows.natives.2.1.27548.20260419.nupkg.sha512",
